@@ -123,6 +123,11 @@ export function occurs(it, d) {
   if (r.f === 'm') return dayOk && ((b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth()) % n === 0;
   return dayOk && a.getMonth() === b.getMonth() && (b.getFullYear() - a.getFullYear()) % n === 0;
 }
+// Plans another person shares with this planner. They are shown, never saved among one's own.
+export let SHARED = []; export const setShared = x => { SHARED = x; };
+export const sharing = () => SHARED.some(p => S.settings.share?.[p.id]);
+export const theirs = d => SHARED.filter(p => p.on && p.them && S.settings.share?.[p.id]).map(p => ({ id: p.id, name: p.name, items: p.items.filter(i => i.date && occurs(i, d)).sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1) })).filter(p => p.items.length);
+export const isPriv = i => i.priv === true || !!(i.imp && i.priv !== false);
 export const agenda = d => S.items.filter(i => occurs(i, d)).sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : (a.time || '99') > (b.time || '99') ? 1 : 0);
 export const carried = () => { const t = today(), from = add(t, -30); return S.items.filter(i => !i.repeat && !i.gone && i.date < t && i.date >= from && !isDone(i, i.date)).sort((a, b) => a.date < b.date ? 1 : -1); };
 export const load = d => clamp(Math.round(agenda(d).filter(i => !(i.repeat && i.repeat.f === 'y')).reduce((a, i) => a + (i.dur || (i.time ? 60 : 30)), 0) / (12 * 60) * 100), 0, 100);   // share of a 12-hour day
